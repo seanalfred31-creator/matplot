@@ -1,0 +1,48 @@
+═══════════════════════════════════════════════════════════
+    🏦 SECURE BANK - QUICK COMMAND REFERENCE
+═══════════════════════════════════════════════════════════
+
+📌 START THE SERVER
+───────────────────────────────────────────────────────────
+  START_HERE.bat              ← EASIEST WAY (double-click)
+  python run_app.py           ← Shows all routes
+  python app.py               ← Direct start
+  restart_server.bat          ← Restart with cache clear
+
+📌 VERIFY SYSTEM
+───────────────────────────────────────────────────────────
+  python verify_app.py        ← Check if everything works
+
+📌 DATABASE OPERATIONS
+───────────────────────────────────────────────────────────
+  python create_sample_data.py    ← Create sample users & data
+  python init_enhanced_db.py      ← Initialize enhanced schema
+  python init_admin_tables.py     ← Initialize admin tables
+
+📌 STOP THE SERVER
+───────────────────────────────────────────────────────────
+  Press Ctrl+C in the terminal
+
+📌 CLEAR CACHE
+───────────────────────────────────────────────────────────
+  rmdir /s /q __pycache__
+
+📌 INSTALL DEPENDENCIES
+───────────────────────────────────────────────────────────
+  pip install -r requirements.txt
+
+📌 ACCESS URLS
+───────────────────────────────────────────────────────────
+  Main App:    http://127.0.0.1:5000
+  Login:       http://127.0.0.1:5000/login
+  Register:    http://127.0.0.1:5000/register
+  Dashboard:   http://127.0.0.1:5000/dashboard
+
+📌 TEST ACCOUNTS
+───────────────────────────────────────────────────────────
+  User:   john@example.com / password123
+  Admin:  admin@securebank.com / admin123
+
+═══════════════════════════════════════════════════════════
+           ✅ ALL SYSTEMS READY - 33 ROUTES ACTIVE
+═══════════════════════════════════════════════════════════

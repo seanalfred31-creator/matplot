@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Secure Bank</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f8;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white; padding: 20px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .admin-header h1 { font-size: 24px; display: flex; align-items: center; gap: 12px; }
+        .admin-nav { display: flex; gap: 20px; }
+        .admin-nav a {
+            color: white; text-decoration: none; padding: 8px 16px;
+            border-radius: 8px; transition: all 0.3s;
+        }
+        .admin-nav a:hover { background: rgba(255, 255, 255, 0.2); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px; margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white; padding: 24px; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; margin-bottom: 16px;
+        }
+        .stat-icon.red { background: #fee2e2; }
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.yellow { background: #fef3c7; }
+        .stat-label { font-size: 14px; color: #718096; margin-bottom: 8px; }
+        .stat-value { font-size: 32px; font-weight: 700; color: #2d3748; }
+        .section {
+            background: white; border-radius: 16px; padding: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); margin-bottom: 32px;
+        }
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px;
+        }
+        .section-title { font-size: 20px; font-weight: 700; color: #2d3748; }
+        .btn {
+            padding: 10px 20px; border-radius: 8px; text-decoration: none;
+            font-weight: 600; transition: all 0.3s; display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left; padding: 12px; background: #f7fafc;
+            color: #718096; font-weight: 600; font-size: 13px;
+        }
+        td { padding: 16px 12px; border-bottom: 1px solid #f0f0f0; }
+        .badge {
+            padding: 4px 12px; border-radius: 12px; font-size: 12px;
+            font-weight: 600; display: inline-block;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .tabs {
+            display: flex; gap: 8px; margin-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .tab {
+            padding: 12px 24px; cursor: pointer; border-bottom: 3px solid transparent;
+            transition: all 0.3s; font-weight: 600; color: #718096;
+        }
+        .tab.active {
+            color: #dc2626; border-bottom-color: #dc2626;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1>🛡️ Admin Control Panel</h1>
+        <div class="admin-nav">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/users">Users</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/admin/support">Support</a>
+            <a href="/admin/security">Security</a>
+            <a href="/dashboard">Exit Admin</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">👥</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value">{{ stats.total_users }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">💰</div>
+                <div class="stat-label">Total Balance</div>
+                <div class="stat-value">${{ "%.2f"|format(stats.total_balance) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon yellow">📊</div>
+                <div class="stat-label">Today's Transactions</div>
+                <div class="stat-value">{{ stats.today_transactions }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">🎫</div>
+                <div class="stat-label">Open Tickets</div>
+                <div class="stat-value">{{ stats.open_tickets }}</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="section">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('recent')">Recent Activity</div>
+                <div class="tab" onclick="switchTab('suspicious')">Suspicious Activity</div>
+                <div class="tab" onclick="switchTab('tickets')">Support Tickets</div>
+            </div>
+
+            <!-- Recent Activity Tab -->
+            <div class="tab-content active" id="recent">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trans in recent_transactions %}
+                        <tr>
+                            <td>{{ trans.timestamp[:19].replace('T', ' ') }}</td>
+                            <td>{{ trans.username }}</td>
+                            <td><span class="badge badge-info">{{ trans.type }}</span></td>
+                            <td>${{ "%.2f"|format(trans.amount) }}</td>
+                            <td><span class="badge badge-success">{{ trans.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Suspicious Activity Tab -->
+            <div class="tab-content" id="suspicious">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>User</th>
+                            <th>Activity</th>
+                            <th>Severity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in suspicious_activities %}
+                        <tr>
+                            <td>{{ activity.created_at[:19].replace('T', ' ') }}</td>
+                            <td>{{ activity.username }}</td>
+                            <td>{{ activity.description }}</td>
+                            <td>
+                                <span class="badge badge-{% if activity.severity == 'critical' %}danger{% elif activity.severity == 'high' %}warning{% else %}info{% endif %}">
+                                    {{ activity.severity.upper() }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/admin/review-activity/{{ activity.id }}" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Review</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Support Tickets Tab -->
+            <div class="tab-content" id="tickets">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket #</th>
+                            <th>User</th>
+                            <th>Subject</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in support_tickets %}
+                        <tr>
+                            <td>{{ ticket.ticket_number }}</td>
+                            <td>{{ ticket.username }}</td>
+                            <td>{{ ticket.subject }}</td>
+                            <td>
+                                <span class="badge badge-{% if ticket.priority == 'urgent' %}danger{% elif ticket.priority == 'high' %}warning{% else %}info{% endif %}">
+                                    {{ ticket.priority.upper() }}
+                                </span>
+                            </td>
+                            <td><span class="badge badge-info">{{ ticket.status }}</span></td>
+                            <td>
+                                <a href="/admin/ticket/{{ ticket.id }}" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

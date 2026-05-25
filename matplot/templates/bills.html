@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay Bills - Secure Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='animations.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .alert {
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h2 {
+            color: #2d3748;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 18px;
+        }
+
+        .bills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .bill-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .bill-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .bill-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .bill-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .bill-description {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            color: #2d3748;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .bills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 Secure Bank</h1>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('transactions') }}" class="nav-link">Transactions</a>
+            <a href="{{ url_for('bills') }}" class="nav-link">Bills</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h2>💳 Pay Bills</h2>
+            <p>Manage your bill payments easily</p>
+        </div>
+
+        <div class="bills-grid">
+            <div class="bill-card" onclick="openBillModal('Electricity', '⚡')">
+                <div class="bill-icon">⚡</div>
+                <div class="bill-name">Electricity</div>
+                <div class="bill-description">Pay your electric bill</div>
+            </div>
+
+            <div class="bill-card" onclick="openBillModal('Water', '💧')">
+                <div class="bill-icon">💧</div>
+                <div class="bill-name">Water</div>
+                <div class="bill-description">Pay your water bill</div>
+            </div>
+
+            <div class="bill-card" onclick="openBillModal('Internet', '🌐')">
+                <div class="bill-icon">🌐</div>
+                <div class="bill-name">Internet</div>
+                <div class="bill-description">Pay your internet bill</div>
+            </div>
+
+            <div class="bill-card" onclick="openBillModal('Phone', '📞')">
+                <div class="bill-icon">📞</div>
+                <div class="bill-name">Phone</div>
+                <div class="bill-description">Pay your phone bill</div>
+            </div>
+
+            <div class="bill-card" onclick="openBillModal('Credit Card', '💳')">
+                <div class="bill-icon">💳</div>
+                <div class="bill-name">Credit Card</div>
+                <div class="bill-description">Pay credit card dues</div>
+            </div>
+
+            <div class="bill-card" onclick="openBillModal('Insurance', '🛡️')">
+                <div class="bill-icon">🛡️</div>
+                <div class="bill-name">Insurance</div>
+                <div class="bill-description">Pay insurance premium</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="billModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Pay Bill</h3>
+            </div>
+            <form method="POST" action="{{ url_for('pay_bill') }}">
+                <input type="hidden" name="bill_type" id="billType">
+                
+                <div class="form-group">
+                    <label for="account_number">Account Number</label>
+                    <input type="text" name="account_number" id="account_number" placeholder="Enter account number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount ($)</label>
+                    <input type="number" name="amount" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Pay Now</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openBillModal(billType, icon) {
+            document.getElementById('modalTitle').textContent = `Pay ${billType} Bill ${icon}`;
+            document.getElementById('billType').value = billType;
+            document.getElementById('billModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('billModal').classList.remove('active');
+        }
+
+        document.getElementById('billModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

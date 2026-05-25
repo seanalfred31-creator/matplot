@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goals - Secure Bank</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+        .navbar h1 { color: white; font-size: 28px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        .header h2 { color: #2d3748; font-size: 32px; }
+        .balance-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .add-goal-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .add-goal-card h3 { color: #2d3748; margin-bottom: 20px; }
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 100px;
+            gap: 12px;
+            align-items: end;
+        }
+        input {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+        input:focus { outline: none; border-color: #667eea; }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-success { background: #28a745; color: white; }
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+        .goal-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        .goal-card:hover { transform: translateY(-4px); }
+        .goal-card.completed {
+            border: 3px solid #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+        .goal-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        .goal-icon { font-size: 32px; }
+        .goal-amounts {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #718096;
+        }
+        .goal-amount { font-weight: 700; color: #2d3748; }
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+        .goal-card.completed .progress-fill {
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 16px;
+        }
+        .goal-card.completed .progress-text { color: #28a745; }
+        .contribute-form {
+            display: flex;
+            gap: 8px;
+        }
+        .contribute-form input {
+            flex: 1;
+            padding: 10px;
+        }
+        .contribute-form button {
+            padding: 10px 20px;
+        }
+        .deadline {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 12px;
+        }
+        .completed-badge {
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .alert {
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-error { background: #f8d7da; color: #721c24; }
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .goals-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 Secure Bank</h1>
+    </div>
+    <div class="container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="header">
+            <h2>🎯 Savings Goals</h2>
+            <div class="balance-display">Available: ${{ balance|currency }}</div>
+        </div>
+
+        <div class="add-goal-card">
+            <h3>➕ Create New Goal</h3>
+            <form method="POST" action="{{ url_for('add_savings_goal') }}">
+                <div class="form-row">
+                    <input type="text" name="goal_name" placeholder="Goal name (e.g., Vacation, New Car)" required>
+                    <input type="number" name="target_amount" step="0.01" min="1" placeholder="Target $" required>
+                    <input type="date" name="deadline" placeholder="Deadline">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="goals-grid">
+            {% if goals %}
+                {% for goal in goals %}
+                <div class="goal-card {% if goal.completed %}completed{% endif %}">
+                    <div class="goal-header">
+                        <div>
+                            <div class="goal-name">{{ goal.goal_name }}</div>
+                            {% if goal.completed %}
+                                <span class="completed-badge">✓ Completed!</span>
+                            {% endif %}
+                        </div>
+                        <div class="goal-icon">
+                            {% if goal.completed %}🎉{% else %}💰{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="goal-amounts">
+                        <span>Current: <span class="goal-amount">${{ goal.current_amount|currency }}</span></span>
+                        <span>Target: <span class="goal-amount">${{ goal.target_amount|currency }}</span></span>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ (goal.current_amount / goal.target_amount * 100) if goal.target_amount > 0 else 0 }}%"></div>
+                    </div>
+                    
+                    <div class="progress-text">
+                        {{ "%.1f"|format((goal.current_amount / goal.target_amount * 100) if goal.target_amount > 0 else 0) }}%
+                    </div>
+                    
+                    {% if not goal.completed %}
+                    <form method="POST" action="{{ url_for('contribute_to_goal', goal_id=goal.id) }}" class="contribute-form">
+                        <input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount" required>
+                        <button type="submit" class="btn btn-success">Add</button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if goal.deadline %}
+                    <div class="deadline">📅 Deadline: {{ goal.deadline[:10] }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1/-1; text-align: center; padding: 60px; color: #a0aec0;">
+                    <div style="font-size: 64px; margin-bottom: 16px;">🎯</div>
+                    <p>No savings goals yet. Create your first goal above!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

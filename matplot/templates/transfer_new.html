@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Money - Secure Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='animations.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #e3e9f7 0%, #f0f4ff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            padding: 32px 24px;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 48px;
+            padding-left: 8px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            color: #718096;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #f7fafc;
+            color: #667eea;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-item-icon {
+            font-size: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            flex: 1;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #718096;
+            font-size: 15px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            gap: 12px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-weight: 500;
+            animation: slideInDown 0.4s ease;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .transfer-container {
+            max-width: 800px;
+        }
+
+        .transfer-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .balance-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .payment-method {
+            position: relative;
+        }
+
+        .payment-method input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .payment-method label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .payment-method input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .payment-icon {
+            font-size: 32px;
+        }
+
+        .payment-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn-transfer {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-transfer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .transfer-info {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 24px;
+        }
+
+        .transfer-info-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 8px;
+        }
+
+        .transfer-info-text {
+            font-size: 14px;
+            color: #1e3a8a;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .logo-text, .nav-item span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .transfer-card {
+                padding: 24px;
+            }
+
+            .balance-amount {
+                font-size: 28px;
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">🏦</div>
+            <span class="logo-text">Secure Bank</span>
+        </div>
+
+        <nav>
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-item-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/transactions" class="nav-item">
+                <span class="nav-item-icon">📊</span>
+                <span>Transactions</span>
+            </a>
+            <a href="/transfer" class="nav-item active">
+                <span class="nav-item-icon">💸</span>
+                <span>Transfer</span>
+            </a>
+            <a href="/bills" class="nav-item">
+                <span class="nav-item-icon">📄</span>
+                <span>Bills</span>
+            </a>
+            <a href="/savings-goals" class="nav-item">
+                <span class="nav-item-icon">🎯</span>
+                <span>Savings Goals</span>
+            </a>
+            <a href="/messages" class="nav-item">
+                <span class="nav-item-icon">💬</span>
+                <span>Messages</span>
+            </a>
+            <a href="/notifications" class="nav-item">
+                <span class="nav-item-icon">🔔</span>
+                <span>Notifications</span>
+            </a>
+            <a href="/logout" class="nav-item" style="margin-top: auto;">
+                <span class="nav-item-icon">🚪</span>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h1 class="page-title">💸 Transfer Money</h1>
+            <p class="page-subtitle">Send money to other users instantly and securely</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="transfer-container">
+            <div class="transfer-card">
+                <div class="balance-display">
+                    <div class="balance-label">Available Balance</div>
+                    <div class="balance-amount">${{ balance|currency }}</div>
+                </div>
+
+                <form method="POST" action="{{ url_for('transfer') }}">
+                    <!-- Recipient Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span>👤</span>
+                            Recipient Details
+                        </h3>
+
+                        <div class="form-group">
+                            <label class="form-label" for="recipient">Recipient Username</label>
+                            <input 
+                                type="text" 
+                                id="recipient" 
+                                name="recipient" 
+                                class="form-input" 
+                                placeholder="Enter recipient's username"
+                                required
+                                list="userList"
+                            >
+                            <datalist id="userList">
+                                {% for user in users %}
+                                    <option value="{{ user.username }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <!-- Amount Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span>💰</span>
+                            Transfer Amount
+                        </h3>
+
+                        <div class="form-group">
+                            <label class="form-label" for="amount">Amount ($)</label>
+                            <input 
+                                type="number" 
+                                id="amount" 
+                                name="amount" 
+                                class="form-input" 
+                                placeholder="0.00"
+                                step="0.01"
+                                min="0.01"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span>💳</span>
+                            Payment Method
+                        </h3>
+
+                        <div class="payment-methods">
+                            <div class="payment-method">
+                                <input type="radio" id="internal" name="payment_method" value="INTERNAL" checked>
+                                <label for="internal">
+                                    <div class="payment-icon">🏦</div>
+                                    <div class="payment-name">Internal</div>
+                                </label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" id="gcash" name="payment_method" value="GCash">
+                                <label for="gcash">
+                                    <div class="payment-icon">📱</div>
+                                    <div class="payment-name">GCash</div>
+                                </label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" id="paymaya" name="payment_method" value="PayMaya">
+                                <label for="paymaya">
+                                    <div class="payment-icon">💳</div>
+                                    <div class="payment-name">PayMaya</div>
+                                </label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" id="bdo" name="payment_method" value="BDO">
+                                <label for="bdo">
+                                    <div class="payment-icon">🏧</div>
+                                    <div class="payment-name">BDO</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-transfer">Send Money</button>
+
+                    <div class="transfer-info">
+                        <div class="transfer-info-title">💡 Transfer Information</div>
+                        <div class="transfer-info-text">
+                            • Transfers are processed instantly<br>
+                            • All transactions are encrypted and secure<br>
+                            • You'll receive a confirmation notification<br>
+                            • Maximum transfer limit: $10,000 per transaction
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

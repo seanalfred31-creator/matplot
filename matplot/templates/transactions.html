@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - Secure Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='animations.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h2 {
+            color: #2d3748;
+            font-size: 32px;
+        }
+
+        .balance-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .filters {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            color: #2d3748;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+            color: #667eea;
+        }
+
+        .transactions-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: #f7fafc;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            color: #718096;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 18px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #2d3748;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .type-deposit {
+            color: #28a745;
+            font-weight: 700;
+            background: #d4edda;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .type-withdraw {
+            color: #dc3545;
+            font-weight: 700;
+            background: #f8d7da;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .type-transfer_out {
+            color: #fd7e14;
+            font-weight: 700;
+            background: #ffe5d0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .type-transfer_in {
+            color: #20c997;
+            font-weight: 700;
+            background: #d1f4e8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .type-purchase {
+            color: #6f42c1;
+            font-weight: 700;
+            background: #e7d6ff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .type-bill_payment {
+            color: #17a2b8;
+            font-weight: 700;
+            background: #d1ecf1;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .no-transactions {
+            text-align: center;
+            padding: 60px;
+            color: #a0aec0;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 Secure Bank</h1>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('transactions') }}" class="nav-link">Transactions</a>
+            <a href="{{ url_for('statement') }}" class="nav-link">Statement</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h2>📊 Transaction History</h2>
+            <div class="balance-display">Balance: ${{ balance|currency }}</div>
+        </div>
+
+        <div class="filters">
+            <h3 style="color: #2d3748; margin-bottom: 16px; font-size: 18px;">Filter Transactions</h3>
+            <div class="filter-buttons">
+                <a href="{{ url_for('transactions', type='all') }}" class="filter-btn {% if filter_type == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('transactions', type='DEPOSIT') }}" class="filter-btn {% if filter_type == 'DEPOSIT' %}active{% endif %}">Deposits</a>
+                <a href="{{ url_for('transactions', type='WITHDRAW') }}" class="filter-btn {% if filter_type == 'WITHDRAW' %}active{% endif %}">Withdrawals</a>
+                <a href="{{ url_for('transactions', type='TRANSFER_OUT') }}" class="filter-btn {% if filter_type == 'TRANSFER_OUT' %}active{% endif %}">Transfers Out</a>
+                <a href="{{ url_for('transactions', type='TRANSFER_IN') }}" class="filter-btn {% if filter_type == 'TRANSFER_IN' %}active{% endif %}">Transfers In</a>
+                <a href="{{ url_for('transactions', type='BILL_PAYMENT') }}" class="filter-btn {% if filter_type == 'BILL_PAYMENT' %}active{% endif %}">Bills</a>
+            </div>
+            <div style="margin-top: 20px;">
+                <input type="text" id="searchInput" placeholder="🔍 Search transactions..." style="width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 15px;" onkeyup="filterTransactions()">
+            </div>
+        </div>
+
+        <div class="transactions-card">
+            {% if transactions %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Details</th>
+                            <th>Reference</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trans in transactions %}
+                        <tr class="animate-fadeInUp delay-{{ loop.index0 % 5 }}00" style="animation-fill-mode: both;">
+                            <td><span class="type-{{ trans.type.lower() }}">{{ trans.type.replace('_', ' ') }}</span></td>
+                            <td><strong>${{ trans.amount|currency }}</strong></td>
+                            <td>
+                                {% if trans.type == 'BILL_PAYMENT' %}
+                                    {{ trans.merchant_name }} - {{ trans.category }}
+                                {% elif trans.recipient_name %}
+                                    {{ 'To: ' if trans.type == 'TRANSFER_OUT' else 'From: ' }}{{ trans.recipient_name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ trans.reference_number if trans.reference_number else '-' }}</td>
+                            <td>{{ trans.timestamp[:19].replace('T', ' ') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-transactions">
+                    <p>No transactions found</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function filterTransactions() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const table = document.querySelector('.transactions-card table tbody');
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const text = row.textContent || row.innerText;
+                
+                if (text.toLowerCase().indexOf(filter) > -1) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

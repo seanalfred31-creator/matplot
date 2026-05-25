@@ -1,0 +1,53 @@
+═══════════════════════════════════════════════════════════
+    🔐 ADMIN PANEL - QUICK REFERENCE
+═══════════════════════════════════════════════════════════
+
+📌 SETUP ADMIN (First Time Only)
+───────────────────────────────────────────────────────────
+  setup_admin.bat
+  
+  OR
+  
+  python init_admin_tables.py
+
+📌 START SERVER
+───────────────────────────────────────────────────────────
+  START_HERE.bat
+  
+  OR
+  
+  python run_app.py
+
+📌 ACCESS ADMIN PANEL
+───────────────────────────────────────────────────────────
+  URL:      http://127.0.0.1:5000/admin
+  Email:    admin@securebank.com
+  Password: admin123
+
+📌 ACCESS USER PANEL
+───────────────────────────────────────────────────────────
+  URL:      http://127.0.0.1:5000
+  Email:    john@example.com
+  Password: password123
+
+📌 ADMIN FEATURES
+───────────────────────────────────────────────────────────
+  ✓ Dashboard with statistics
+  ✓ User management (view, suspend, notes)
+  ✓ Transaction monitoring (all users)
+  ✓ Security alerts
+  ✓ Support ticket system
+  ✓ Login history tracking
+  ✓ Activity logging
+
+📌 QUICK WORKFLOW
+───────────────────────────────────────────────────────────
+  1. setup_admin.bat       ← First time only
+  2. START_HERE.bat        ← Start server
+  3. Visit /admin          ← Admin panel
+  4. Login as admin        ← Manage system
+
+═══════════════════════════════════════════════════════════
+           ADMIN PANEL IS SEPARATE FROM USER PANEL
+           Dark Theme vs Light Theme
+═══════════════════════════════════════════════════════════

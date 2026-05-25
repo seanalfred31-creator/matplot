@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Shop - Secure Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .shop-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .shop-header h2 {
+            color: #2d3748;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .shop-header p {
+            color: #718096;
+            font-size: 18px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 12px 24px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+            color: #667eea;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-icon {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .product-description {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .product-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f0f4ff;
+            color: #667eea;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 16px;
+        }
+
+        .btn-buy {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-buy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            color: #2d3748;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .payment-method {
+            position: relative;
+        }
+
+        .payment-method input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .payment-method label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 24px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 16px;
+                padding: 20px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 Secure Bank</h1>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('shop') }}" class="nav-link">Shop</a>
+            <a href="{{ url_for('profile') }}" class="nav-link">Profile</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+
+        <div class="shop-header">
+            <h2>🛍️ Online Marketplace</h2>
+            <p>Shop with your Secure Bank account</p>
+        </div>
+
+        <div class="categories">
+            <button class="category-btn active" onclick="filterCategory('all')">All Products</button>
+            <button class="category-btn" onclick="filterCategory('Electronics')">Electronics</button>
+            <button class="category-btn" onclick="filterCategory('Appliances')">Appliances</button>
+            <button class="category-btn" onclick="filterCategory('Accessories')">Accessories</button>
+            <button class="category-btn" onclick="filterCategory('Books')">Books</button>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <div class="product-card" data-category="Electronics" onclick="openPurchaseModal('Laptop', 'TechStore', 'Electronics', 999.99, '💻')">
+                <div class="product-icon">💻</div>
+                <div class="product-category">Electronics</div>
+                <div class="product-name">Laptop</div>
+                <div class="product-description">High-performance laptop for work and gaming</div>
+                <div class="product-price">$999.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Electronics" onclick="openPurchaseModal('Smartphone', 'MobileHub', 'Electronics', 699.99, '📱')">
+                <div class="product-icon">📱</div>
+                <div class="product-category">Electronics</div>
+                <div class="product-name">Smartphone</div>
+                <div class="product-description">Latest model with advanced features</div>
+                <div class="product-price">$699.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Electronics" onclick="openPurchaseModal('Headphones', 'AudioPro', 'Electronics', 199.99, '🎧')">
+                <div class="product-icon">🎧</div>
+                <div class="product-category">Electronics</div>
+                <div class="product-name">Headphones</div>
+                <div class="product-description">Wireless noise-canceling headphones</div>
+                <div class="product-price">$199.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Appliances" onclick="openPurchaseModal('Coffee Maker', 'HomeGoods', 'Appliances', 89.99, '☕')">
+                <div class="product-icon">☕</div>
+                <div class="product-category">Appliances</div>
+                <div class="product-name">Coffee Maker</div>
+                <div class="product-description">Automatic coffee brewing machine</div>
+                <div class="product-price">$89.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Accessories" onclick="openPurchaseModal('Backpack', 'TravelGear', 'Accessories', 49.99, '🎒')">
+                <div class="product-icon">🎒</div>
+                <div class="product-category">Accessories</div>
+                <div class="product-name">Backpack</div>
+                <div class="product-description">Durable travel backpack</div>
+                <div class="product-price">$49.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Accessories" onclick="openPurchaseModal('Smart Watch', 'WearTech', 'Accessories', 299.99, '⌚')">
+                <div class="product-icon">⌚</div>
+                <div class="product-category">Accessories</div>
+                <div class="product-name">Smart Watch</div>
+                <div class="product-description">Smart fitness watch</div>
+                <div class="product-price">$299.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Books" onclick="openPurchaseModal('Book Set', 'BookWorld', 'Books', 39.99, '📚')">
+                <div class="product-icon">📚</div>
+                <div class="product-category">Books</div>
+                <div class="product-name">Book Set</div>
+                <div class="product-description">Best-selling novel collection</div>
+                <div class="product-price">$39.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+
+            <div class="product-card" data-category="Electronics" onclick="openPurchaseModal('Gaming Console', 'GameZone', 'Electronics', 499.99, '🎮')">
+                <div class="product-icon">🎮</div>
+                <div class="product-category">Electronics</div>
+                <div class="product-name">Gaming Console</div>
+                <div class="product-description">Next-gen gaming system</div>
+                <div class="product-price">$499.99</div>
+                <button class="btn-buy">Buy Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="purchaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Complete Purchase</h3>
+            </div>
+            <form method="POST" action="{{ url_for('purchase') }}">
+                <div class="form-group">
+                    <label>Item</label>
+                    <input type="text" name="item_name" id="itemName" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Merchant</label>
+                    <input type="text" name="merchant" id="merchant" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" id="category" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" name="amount" id="amount" step="0.01" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <div class="payment-methods">
+                        <div class="payment-method">
+                            <input type="radio" id="card" name="payment_method" value="CARD" checked>
+                            <label for="card">💳 Card</label>
+                        </div>
+                        <div class="payment-method">
+                            <input type="radio" id="gcash_pay" name="payment_method" value="GCASH">
+                            <label for="gcash_pay">💙 GCash</label>
+                        </div>
+                        <div class="payment-method">
+                            <input type="radio" id="paymaya_pay" name="payment_method" value="PAYMAYA">
+                            <label for="paymaya_pay">💚 PayMaya</label>
+                        </div>
+                        <div class="payment-method">
+                            <input type="radio" id="bdo_pay" name="payment_method" value="BDO">
+                            <label for="bdo_pay">🔵 BDO</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Confirm Purchase</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function filterCategory(category) {
+            const cards = document.querySelectorAll('.product-card');
+            const buttons = document.querySelectorAll('.category-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function openPurchaseModal(itemName, merchant, category, amount, icon) {
+            document.getElementById('itemName').value = itemName;
+            document.getElementById('merchant').value = merchant;
+            document.getElementById('category').value = category;
+            document.getElementById('amount').value = amount;
+            document.getElementById('purchaseModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('purchaseModal').classList.remove('active');
+        }
+
+        document.getElementById('purchaseModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Message - Secure Bank</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+        .navbar h1 { color: white; font-size: 28px; }
+        .container { max-width: 700px; margin: 0 auto; padding: 0 20px; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+        .search-box {
+            margin-bottom: 24px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .users-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+        }
+        .user-item:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+            transform: translateX(4px);
+        }
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            margin-right: 16px;
+        }
+        .username {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 Secure Bank</h1>
+    </div>
+    <div class="container">
+        <a href="{{ url_for('messages') }}" class="back-link">← Back to Messages</a>
+        
+        <div class="card">
+            <h2>✉️ Start New Conversation</h2>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search users..." onkeyup="filterUsers()">
+            </div>
+
+            <div class="users-list" id="usersList">
+                {% if users %}
+                    {% for user in users %}
+                    <a href="{{ url_for('chat', user_id=user.id) }}" class="user-item" data-username="{{ user.username.lower() }}">
+                        <div class="avatar">{{ user.username[0].upper() }}</div>
+                        <div class="username">{{ user.username }}</div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>No other users available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filterUsers() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const usersList = document.getElementById('usersList');
+            const users = usersList.getElementsByClassName('user-item');
+
+            for (let i = 0; i < users.length; i++) {
+                const username = users[i].getAttribute('data-username');
+                if (username.indexOf(filter) > -1) {
+                    users[i].style.display = '';
+                } else {
+                    users[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
